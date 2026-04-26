@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaWarn (Parody) - Account Safety Check</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #fda085 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: gradientShift 10s ease infinite;
+            background-size: 400% 400%;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            animation: slideUp 0.5s ease-out;
+            position: relative;
+            z-index: 50;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .profile-section {
+            margin-bottom: 25px;
+        }
+
+        .profile-pic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #f093fb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .username-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .username-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .username-input.error {
+            border-color: #e53e3e;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .input-section {
+            position: relative;
+            z-index: 100;
+        }
+
+        .username-input {
+            position: relative;
+            z-index: 101;
+            pointer-events: auto !important;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background: white !important;
+            border: 2px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            font-size: 16px !important;
+            transition: all 0.3s ease;
+            outline: none;
+            user-select: text;
+        }
+
+        .check-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .check-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .check-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading-section {
+            display: none;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .warning-section {
+            display: none;
+            text-align: center;
+        }
+
+        .warning-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .warning-message {
+            font-size: 16px;
+            color: #e53e3e;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .check-list {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .check-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f7fafc;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideIn 0.3s ease forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .check-icon {
+            margin-right: 10px;
+            font-size: 16px;
+        }
+
+        .prank-section {
+            display: none;
+            text-align: center;
+        }
+
+        .prank-emoji {
+            font-size: 64px;
+            margin-bottom: 15px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .prank-message {
+            font-size: 18px;
+            color: #48bb78;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .share-button {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .try-again-button {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .expired-section {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .expired-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: lockPulse 2s ease infinite;
+        }
+
+        @keyframes lockPulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .expired-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #e53e3e;
+            margin-bottom: 15px;
+        }
+
+        .expired-message {
+            font-size: 16px;
+            color: #4a5568;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .expired-info {
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border-left: 4px solid #e53e3e;
+            font-size: 12px;
+            color: #718096;
+            line-height: 1.4;
+            margin-bottom: 25px;
+        }
+
+        .home-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .home-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(72, 187, 120, 0.3);
+        }
+
+        .banner-ad-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .banner-ad-container {
+            position: relative;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: slideUpModal 0.3s ease;
+        }
+
+        @keyframes slideUpModal {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-ad-button {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 15px;
+            height: 15px;
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 1001;
+            opacity: 0;
+        }
+
+        .close-ad-button.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        @keyframes fadeInButton {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .close-ad-button:hover {
+            background: #c53030;
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .title {
+                font-size: 20px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .expired-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="https://pl29250882.profitablecpmratenetwork.com/4a/aa/f7/4aaaf7af95c918edca2af5a1b113f9c5.js"></script>
+    
+    <div class="container">
+        <!-- Initial Input Section -->
+        <div class="input-section" id="inputSection">
+            <div class="profile-section">
+                <div class="profile-pic" id="profilePic">👤</div>
+                <h1 class="title">InstaWarn (Parody)</h1>
+                <p class="subtitle">Account Safety Checker</p>
+            </div>
+            
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    class="username-input" 
+                    id="usernameInput" 
+                    placeholder="Enter username..."
+                    maxlength="30"
+                >
+            </div>
+            
+            <button class="check-button" id="checkButton" onclick="startAnalysis()">
+                Check Account Safety
+            </button>
+        </div>
+
+        <!-- Loading Section -->
+        <div class="loading-section" id="loadingSection">
+            <div class="spinner"></div>
+            <p style="color: #4a5568; margin-bottom: 10px;">Analyzing account activity...</p>
+            <p style="color: #718096; font-size: 14px;">This may take a few moments</p>
+        </div>
+
+        <!-- Warning Section -->
+        <div class="warning-section" id="warningSection">
+            <div class="warning-icon">⚠️</div>
+            <div class="warning-message">
+                <strong>Suspicious activity detected on this account.</strong><br>
+                Multiple unusual interactions found.<br>
+                Checking account safety...
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="check-list" id="checkList"></div>
+        </div>
+
+        <!-- Prank Reveal Section -->
+        <div class="prank-section" id="prankSection">
+            <div class="prank-emoji">😂</div>
+            <div class="prank-message">
+                Relax! This was a prank.<br>
+                Your account is completely safe.
+            </div>
+            
+            <button class="action-button share-button" onclick="shareWithFriends()" style="width: 100%; margin-top: 20px;">
+                Share with friends
+            </button>
+        </div>
+
+        <!-- Expired Link Section -->
+        <div class="expired-section" id="expiredSection" style="display: none;">
+            <div class="expired-icon">🔒</div>
+            <h2 class="expired-title">Link Expired</h2>
+            <p class="expired-message">
+                This security check link has expired.<br>
+                For your safety, please request a new link.
+            </p>
+            <div class="expired-info">
+                <small>Session ID: #EXP-2024-PRANK</small><br>
+                <small>Reason: One-time use security check completed</small>
+            </div>
+            <button class="home-button" onclick="goToHome()">
+                Go to Home
+            </button>
+        </div>
+    </div>
+
+    <!-- Banner Ad Modal -->
+    <div class="banner-ad-overlay" id="bannerAdOverlay">
+        <div class="banner-ad-container">
+            <button class="close-ad-button" onclick="closeBannerAd()">×</button>
+            <script>
+                atOptions = {
+                    'key' : '69ac49127136425b01d727d6ad6ddccd',
+                    'format' : 'iframe',
+                    'height' : 250,
+                    'width' : 300,
+                    'params' : {}
+                };
+            </script>
+            <script src="https://www.highperformanceformat.com/69ac49127136425b01d727d6ad6ddccd/invoke.js"></script>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        let attemptCount = 0;
+        let linkExpired = false;
+        const checks = [
+            "Checking followers...",
+            "Checking story activity...",
+            "Checking DM activity...",
+            "Analyzing login patterns...",
+            "Scanning recent interactions..."
+        ];
+
+        // Check if link should be expired on page load
+        window.addEventListener('load', function() {
+            // Clear completion state for testing
+            localStorage.removeItem('prankCompleted');
+            
+            // Ensure input section is visible
+            document.getElementById('inputSection').style.display = 'block';
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('warningSection').style.display = 'none';
+            document.getElementById('prankSection').style.display = 'none';
+            document.getElementById('expiredSection').style.display = 'none';
+            
+            // Debug: Test input field
+            const inputField = document.getElementById('usernameInput');
+            if (inputField) {
+                inputField.addEventListener('input', function(e) {
+                    console.log('Input value:', e.target.value);
+                });
+                inputField.focus();
+            }
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const completed = urlParams.get('completed');
+            const prankCompleted = localStorage.getItem('prankCompleted');
+            
+            // Show expired if prank was completed before
+            if (completed === 'true' || prankCompleted === 'true') {
+                showExpiredLink();
+            }
+        });
+
+        async function startAnalysis() {
+            const username = document.getElementById('usernameInput').value.trim();
+            
+            if (!username) {
+                showError('Please enter a username');
+                return;
+            }
+
+            // Validate username format
+            if (!/^[a-zA-Z0-9._]+$/.test(username)) {
+                showError('Invalid username format');
+                return;
+            }
+
+            // Show banner ad
+            showBannerAd(username);
+        }
+
+        function showBannerAd(username) {
+            document.getElementById('bannerAdOverlay').style.display = 'flex';
+            
+            // Store username for later use
+            window.pendingUsername = username;
+            
+            // Show X button after 7 seconds
+            setTimeout(() => {
+                const closeButton = document.querySelector('.close-ad-button');
+                if (closeButton) {
+                    closeButton.classList.add('show');
+                }
+            }, 7000);
+        }
+
+        function closeBannerAd() {
+            document.getElementById('bannerAdOverlay').style.display = 'none';
+            
+            // Continue with the analysis after ad is closed
+            const username = window.pendingUsername;
+            if (username) {
+                proceedWithAnalysis(username);
+            }
+        }
+
+        function proceedWithAnalysis(username) {
+            attemptCount++;
+            const checkButton = document.getElementById('checkButton');
+            checkButton.disabled = true;
+            checkButton.textContent = 'Validating username...';
+
+            // Show loading for validation
+            setTimeout(() => {
+                // First attempt: Show fake error
+                if (attemptCount === 1) {
+                    checkButton.disabled = false;
+                    checkButton.textContent = 'Check Account Safety';
+                    showError('Unable to connect to Instagram servers. Try again.');
+                    return;
+                }
+
+                // Second attempt and beyond: Proceed with the prank
+                proceedWithPrank(username);
+            }, 1500); // Short delay to simulate validation
+        }
+
+        function proceedWithPrank(username) {
+            // Update profile pic with first letter
+            const profilePic = document.getElementById('profilePic');
+            profilePic.textContent = username.charAt(0).toUpperCase();
+            profilePic.style.background = `linear-gradient(135deg, #${Math.floor(Math.random()*16777215).toString(16)}, #${Math.floor(Math.random()*16777215).toString(16)})`;
+
+            // Hide input section, show loading
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('loadingSection').style.display = 'block';
+
+            // Simulate analysis time
+            setTimeout(() => {
+                showWarning();
+            }, 3000);
+        }
+
+        async function validateInstagramUsername(username) {
+            try {
+                // Method 1: Try to fetch Instagram profile page
+                const response = await fetch(`https://www.instagram.com/${username}/`, {
+                    method: 'GET',
+                    mode: 'no-cors',
+                    cache: 'no-cache'
+                });
+
+                // Method 2: Check Instagram's GraphQL API for user existence
+                // Using a public endpoint that doesn't require authentication
+                const graphqlResponse = await fetch(`https://www.instagram.com/web/search/topsearch/?context=blended&query=${username}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                    }
+                });
+
+                if (graphqlResponse.ok) {
+                    const data = await graphqlResponse.json();
+                    // Check if user exists in search results
+                    const users = data.users || [];
+                    const userExists = users.some(user => 
+                        user.user && user.user.username && 
+                        user.user.username.toLowerCase() === username.toLowerCase()
+                    );
+                    
+                    if (userExists) {
+                        return true;
+                    }
+                }
+
+                // Method 3: Fallback - check if profile page exists by trying to load it
+                // This is a basic check that works for most public accounts
+                const profileCheck = await fetch(`https://nitter.net/${username}`, {
+                    method: 'GET',
+                    mode: 'no-cors'
+                });
+
+                // If we get here, assume the username might exist
+                // Instagram's CORS policy makes direct checking difficult
+                // so we'll proceed with the prank for any valid format username
+                return true;
+
+            } catch (error) {
+                // Due to CORS restrictions, we can't reliably check Instagram usernames
+                // We'll implement a basic validation instead
+                return validateUsernameFormat(username);
+            }
+        }
+
+        function validateUsernameFormat(username) {
+            // Basic Instagram username validation
+            // - 1-30 characters
+            // - Only letters, numbers, periods, and underscores
+            // - Can't start or end with period or underscore
+            // - Can't have consecutive periods or underscores
+            
+            if (username.length < 1 || username.length > 30) {
+                return false;
+            }
+            
+            if (!/^[a-zA-Z0-9._]+$/.test(username)) {
+                return false;
+            }
+            
+            if (username.startsWith('.') || username.startsWith('_') || 
+                username.endsWith('.') || username.endsWith('_')) {
+                return false;
+            }
+            
+            if (username.includes('..') || username.includes('__')) {
+                return false;
+            }
+            
+            // Check for obviously fake/test usernames
+            const fakePatterns = [
+                'test', 'demo', 'example', 'sample', 'fake', 
+                'admin', 'user', 'username', 'account'
+            ];
+            
+            const lowerUsername = username.toLowerCase();
+            const isFake = fakePatterns.some(pattern => 
+                lowerUsername.includes(pattern) && username.length < 10
+            );
+            
+            return !isFake;
+        }
+
+        function showWarning() {
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('warningSection').style.display = 'block';
+
+            // Start progress bar and checks
+            startProgressAndChecks();
+        }
+
+        function startProgressAndChecks() {
+            const progressFill = document.getElementById('progressFill');
+            const checkList = document.getElementById('checkList');
+            
+            let progress = 0;
+            let checkIndex = 0;
+
+            const interval = setInterval(() => {
+                progress += 5; // Slower progress for 20 second duration
+                progressFill.style.width = progress + '%';
+
+                // Add check item
+                if (checkIndex < checks.length && progress % 20 === 0) {
+                    const checkItem = document.createElement('div');
+                    checkItem.className = 'check-item';
+                    checkItem.style.animationDelay = `${checkIndex * 0.1}s`;
+                    checkItem.innerHTML = `
+                        <span class="check-icon">🔍</span>
+                        <span>${checks[checkIndex]}</span>
+                    `;
+                    checkList.appendChild(checkItem);
+                    checkIndex++;
+                }
+
+                // Complete and show prank after 20 seconds
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        showPrankReveal();
+                    }, 1000);
+                }
+            }, 1000); // Update every second for 20 second duration
+        }
+
+        function showPrankReveal() {
+            document.getElementById('warningSection').style.display = 'none';
+            document.getElementById('prankSection').style.display = 'block';
+            
+            // Mark link as used (will expire on revisit)
+            localStorage.setItem('prankCompleted', 'true');
+            
+            // Update URL to mark as completed
+            const url = new URL(window.location);
+            url.searchParams.set('completed', 'true');
+            window.history.replaceState({}, '', url);
+        }
+
+        function expireLink() {
+            linkExpired = true;
+            
+            // Hide all sections and show expired section
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('warningSection').style.display = 'none';
+            document.getElementById('prankSection').style.display = 'none';
+            document.getElementById('expiredSection').style.display = 'block';
+            
+            // Update URL to show expired parameter
+            const url = new URL(window.location);
+            url.searchParams.set('expired', 'true');
+            window.history.replaceState({}, '', url);
+        }
+
+        function showExpiredLink() {
+            linkExpired = true;
+            
+            // Hide all sections except expired
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('warningSection').style.display = 'none';
+            document.getElementById('prankSection').style.display = 'none';
+            document.getElementById('expiredSection').style.display = 'block';
+        }
+
+        function shareWithFriends() {
+            if (linkExpired) {
+                alert('This link has expired and cannot be shared.');
+                return;
+            }
+            
+            // Redirect to the specified website
+            window.location.href = 'https://foolypay-website.netlify.app';
+        }
+
+        function goToHome() {
+            // Redirect to the specified website
+            window.location.href = 'https://foolypay-website.netlify.app';
+        }
+
+        
+        function showError(message) {
+            const input = document.getElementById('usernameInput');
+            input.classList.add('error');
+            input.placeholder = message;
+            input.value = '';
+            
+            setTimeout(() => {
+                input.classList.remove('error');
+                input.placeholder = 'Enter username...';
+            }, 3000);
+        }
+
+        // Allow Enter key to start analysis
+        document.getElementById('usernameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                startAnalysis();
+            }
+        });
+    </script>
+</body>
+</html>
